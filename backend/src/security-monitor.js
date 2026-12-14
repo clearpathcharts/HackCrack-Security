@@ -4,7 +4,7 @@ import { isIP } from 'node:net';
 import admin from 'firebase-admin';
 import { normalizeSecurityEvent, evaluateEventWindow } from './detection.js';
 
-function cleanIndicator(type,value){
+export function cleanIndicator(type,value){
  if(typeof value!=='string'||value.length>2048)throw new Error('Indicator value is required and must be under 2048 characters.');
  const raw=value.trim();
  if(type==='ip'){
