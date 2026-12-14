@@ -1,42 +1,39 @@
 # HackCrack Security
 
-Independent defensive security-intelligence and investigator-workspace project. This repository is separate from ClearPathTrader.
+Independent defensive security-intelligence and investigator-workspace project. Separate from ClearPathTrader.
 
-## Current implementation
-- Authenticated API foundation using Firebase Admin ID-token verification.
-- Defensive event correlation for normalized security telemetry.
-- Heuristic alerts for repeated authentication failures, possible port scans and TCP connection surges.
-- Human-review status workflow for generated alerts.
-- Firestore persistence for security events, alerts and audit events.
-- Offline Python JSONL analyzer for authorized firewall and authentication logs.
-- Node regression tests for detection rules.
-- Cloud Run container definition.
+## Current repository features
+- Responsive React investigator dashboard with Firebase email/password sign-in.
+- API requests authenticated with Firebase ID tokens.
+- Backend authorization requires a Firebase custom claim: `role` set to `admin`, `investigator`, or `analyst`.
+- IP, phone and email provider-check scaffolding (IPQualityScore; optional Twilio Lookup for phone line metadata).
+- Firestore-backed investigation records, security alerts and threat-indicator register.
+- Event correlation for failed-authentication bursts, possible port scans and TCP connection surges.
+- Offline Python JSONL log analyzer.
+- Optional metadata-only decoy endpoint, disabled unless `ENABLE_DECOY_ENDPOINTS=true`.
+- Firestore deny-all client rules; browser data access is intended to go through the authenticated API.
 
-## Detection API
-All routes below require a valid Firebase ID token in the Authorization Bearer header:
-- `POST /api/security/events` — ingest a normalized event.
-- `GET /api/security/alerts` — list recent alerts.
-- `POST /api/security/alerts/:id/review` — set `reviewed`, `false_positive` or `escalated`.
+## Investigative limitations
+- Phone numbers and email addresses do not reveal the sender's live IP address.
+- IP geolocation is approximate and does not prove a person's identity or exact location.
+- VPN/proxy/Tor flags, carrier metadata and heuristic alerts are signals for review, not proof of wrongdoing.
+- The system does not scan, probe or access third-party systems.
+- Decoy observations record request metadata only, not arbitrary request bodies.
+- No automatic law-enforcement submissions; human review is required.
 
-Allowed event types: `auth_failed`, `connection_attempt`, `firewall_deny`, `http_rate_limit`. Include `source_ip`; optional fields are `destination_port`, `protocol`, `timestamp`, and `sensor_id`. Event timestamps must be within five minutes of ingestion.
+## Deployment and setup
+See [backend deployment checklist](backend/DEPLOYMENT.md). The intended architecture is a Vercel-hosted frontend and a Google Cloud Run API, with Firebase Authentication and Firestore.
 
-## Offline Python analyzer
-Run:
-```bash
-python tools/log_ids.py tools/sample-security-events.jsonl
-```
-The analyzer accepts normalized JSONL logs supplied by an authorized operator. It does not sniff packets, scan hosts, contact IPs, or access systems.
+Required frontend variables are listed in `frontend/.env.example`. Backend credentials must be mounted from Google Secret Manager; never place provider credentials in browser variables or source control.
 
-## Important limitations
-- These are heuristic detections, not proof of an attack or identity.
-- A source IP identifies an observed network endpoint, not a confirmed person.
-- A TCP connection surge is not confirmation of a SYN flood; packet-level validation requires properly configured, authorized network telemetry.
-- The API correlation window is process-local. Production deployments need a shared, bounded event store or streaming engine for cross-instance correlation.
-- This is a defensive telemetry foundation, not a finished SOC/SOAR or law-enforcement system.
-- Phone numbers and email addresses do not reveal a sender's live IP. IP geolocation is approximate and does not prove physical location.
+## Production gaps
+This is a development foundation, not a production-certified security platform. Configure and test:
+- Firebase custom claims for approved investigator roles.
+- Cloud Run service identity and least-privilege Firestore/Secret Manager permissions.
+- Exact CORS origins and shared rate limiting for multi-instance Cloud Run.
+- Shared event correlation performance and Firestore query costs.
+- Tamper-evident audit retention, immutable backups, evidence storage and chain of custody.
+- Account recovery/MFA, monitoring, data retention/deletion and incident response.
+- Provider contract, privacy and legal requirements; independent security testing.
 
-## Public repository safety
-Never commit API keys, tokens, passwords, private keys, service-account files, real case records, screenshots, evidence or personal data. Configure credentials through Google Secret Manager. Configure Firebase Authentication, Firestore least-privilege rules, Cloud Run IAM, exact CORS origins, persistent rate limiting, secure evidence storage, retention/deletion controls, tamper-evident audit records, monitoring and independent security testing before production.
-
-## Deployment
-The intended architecture is a separately hosted frontend and a Google Cloud Run API. This repository currently contains the backend security-monitoring foundation and offline analyzer. Frontend integration, sensor deployment, operational case management, evidence custody and production hardening remain separate implementation tasks.
+Do not upload real case files, personal information, credentials, API keys, tokens, service-account files or evidence to this public repository.
