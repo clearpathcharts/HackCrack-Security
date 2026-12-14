@@ -32,9 +32,9 @@ export function createSecurityMonitorRouter({audit,decoyEnabled=false}){
  router.post('/events',async(req,res)=>{
   try{
    const row=normalizeSecurityEvent(req.body||{});
-   const cutoff=new Date(Date.parse(row.timestamp)-60_000).toISOString();
-   const snap=await db.collection('security_events').where('source_ip','==',row.source_ip).where('timestamp','>=',cutoff).limit(500).get();
-   const history=snap.docs.map(d=>d.data());
+   const cutoff=Date.parse(row.timestamp)-60_000;
+   const snap=await db.collection('security_events').where('source_ip','==',row.source_ip).limit(500).get();
+   const history=snap.docs.map(d=>d.data()).filter(e=>Date.parse(e.timestamp)>=cutoff&&Date.parse(e.timestamp)<=Date.parse(row.timestamp));
    const alerts=evaluateEventWindow(row,history);
    await db.collection('security_events').doc(row.id).set({...row,createdBy:req.user.uid,receivedAt:admin.firestore.FieldValue.serverTimestamp()});
    for(const alert of alerts)await db.collection('security_alerts').doc(alert.alert_id).set({...alert,createdBy:req.user.uid,review_status:'needs_human_review',createdAt:admin.firestore.FieldValue.serverTimestamp()});
