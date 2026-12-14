@@ -3,7 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import admin from 'firebase-admin';
-import { createSecurityMonitorRouter } from './security-monitor.js';
+import { createSecurityMonitorRouter, cleanIndicator } from './security-monitor.js';
 
 if (!admin.apps.length) admin.initializeApp({ projectId: process.env.GCP_PROJECT_ID });
 const app = express();
