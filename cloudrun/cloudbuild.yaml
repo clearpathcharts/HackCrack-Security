@@ -12,7 +12,8 @@ steps:
       - --image=gcr.io/$PROJECT_ID/hackcrack-api:$COMMIT_SHA
       - --region=us-central1
       - --platform=managed
-      - --allow-unauthenticated
+      # Cloud Run is publicly invokable only because the public offline phone-analysis route is exposed.
+      # All other /api routes enforce Firebase ID-token authentication in the application.
       - --service-account=hackcrack-runtime@$PROJECT_ID.iam.gserviceaccount.com
       - --set-env-vars=GCP_PROJECT_ID=$PROJECT_ID,FRONTEND_ORIGIN=https://YOUR-VERCEL-DOMAIN
 images:
